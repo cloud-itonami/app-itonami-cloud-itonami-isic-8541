@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-8541
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.sportsrecreationeducation.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-8541")
+  (:iri-base "https://itonami.cloud/ns/sports-recreation-education#")
+
+  (class :sports-recreation-education/ParticipantIntake
+    (:extends [:kotoba/Resource])
+    (:implements [:sports-recreation-education/DomainGovernedArtifact])
+    (:primary-key :sports-recreation-education/entityId)
+    (:required [:sports-recreation-education/entityId :sports-recreation-education/shimei :sports-recreation-education/enrolledAt :sports-recreation-education/ageYears :sports-recreation-education/consentGranted])
+    (:invariant "A ParticipantIntake must have consentGranted=true before any assessment or certification can proceed.")
+    (:meaning "S-form specification governing participant enrolment and consent capture"))
+
+  (class :sports-recreation-education/InstructionAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:sports-recreation-education/DomainGovernedArtifact])
+    (:primary-key :sports-recreation-education/entityId)
+    (:required [:sports-recreation-education/entityId :sports-recreation-education/assessmentDate :sports-recreation-education/complianceScore :sports-recreation-education/findingsSummary :sports-recreation-education/isPassing])
+    (:invariant "An InstructionAssessment is considered passing only when complianceScore >= 80.0 and isPassing=true.")
+    (:meaning "S-form specification for regulatory assessment scoring and compliance gating"))
+
+  (class :sports-recreation-education/CoachingStaffRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:sports-recreation-education/DomainGovernedArtifact])
+    (:primary-key :sports-recreation-education/entityId)
+    (:required [:sports-recreation-education/entityId :sports-recreation-education/staffName :sports-recreation-education/backgroundCheckStatus :sports-recreation-education/certificationLevel :sports-recreation-education/hiredAt])
+    (:invariant "A CoachingStaffRecord cannot receive a certificationLevel > 0 unless backgroundCheckStatus is 'cleared'.")
+    (:meaning "S-form specification for background-check screening and certification-level assignment"))
+
+  (class :sports-recreation-education/CertificationFinalization
+    (:extends [:kotoba/Resource])
+    (:implements [:sports-recreation-education/DomainGovernedArtifact])
+    (:primary-key :sports-recreation-education/entityId)
+    (:required [:sports-recreation-education/entityId :sports-recreation-education/issuedAt :sports-recreation-education/certificateCode :sports-recreation-education/validityMonths :sports-recreation-education/isRevoked])
+    (:invariant "A CertificationFinalization with isRevoked=true must have a corresponding AuditLedgerEntry recording the revocation event.")
+    (:meaning "S-form specification for certificate issuance, validity tracking, and revocation"))
+
+  (class :sports-recreation-education/GovernorPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:sports-recreation-education/DomainGovernedArtifact])
+    (:primary-key :sports-recreation-education/entityId)
+    (:required [:sports-recreation-education/entityId :sports-recreation-education/policyName :sports-recreation-education/severity :sports-recreation-education/isActive :sports-recreation-education/lastModifiedAt])
+    (:invariant "A GovernorPolicy with severity='critical' and isActive=true must block any InstructionAssessment that does not meet its compliance threshold")
+    (:meaning "S-form specification for instruction-safety-governor policy rules and severity thresholds"))
+
+  (class :sports-recreation-education/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:sports-recreation-education/DomainGovernedArtifact])
+    (:primary-key :sports-recreation-education/entityId)
+    (:required [:sports-recreation-education/entityId :sports-recreation-education/eventTimestamp :sports-recreation-education/actorId :sports-recreation-education/eventDescription :sports-recreation-education/isTamperProof])
+    (:invariant "Every AuditLedgerEntry must have isTamperProof=true and a non-null eventTimestamp; entries are append-only and never modified.")
+    (:meaning "S-form specification for immutable audit-trail recording and tamper-proof sealing"))
+
+  (relation :sports-recreation-education/participantEnrolledInAssessment
+    (:from :sports-recreation-education/ParticipantIntake)
+    (:to :sports-recreation-education/InstructionAssessment)
+    (:foreign-key :sports-recreation-education/entityId))
+
+  (relation :sports-recreation-education/staffScreenedForCertification
+    (:from :sports-recreation-education/CoachingStaffRecord)
+    (:to :sports-recreation-education/CertificationFinalization)
+    (:foreign-key :sports-recreation-education/entityId))
+
+  (relation :sports-recreation-education/governorPolicyGatesAssessment
+    (:from :sports-recreation-education/GovernorPolicy)
+    (:to :sports-recreation-education/InstructionAssessment)
+    (:foreign-key :sports-recreation-education/entityId))
+
+  (relation :sports-recreation-education/assessmentProducesLedgerEntry
+    (:from :sports-recreation-education/InstructionAssessment)
+    (:to :sports-recreation-education/AuditLedgerEntry)
+    (:foreign-key :sports-recreation-education/entityId))
+
+  (relation :sports-recreation-education/certificationLoggedInLedger
+    (:from :sports-recreation-education/CertificationFinalization)
+    (:to :sports-recreation-education/AuditLedgerEntry)
+    (:foreign-key :sports-recreation-education/entityId))
+
+  (action :sports-recreation-education/register-participant-intake
+    (:target :sports-recreation-education/ParticipantIntake)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new participant intake record and initiates the enrolment workflow."))
+
+  (action :sports-recreation-education/conduct-instruction-assessment
+    (:target :sports-recreation-education/InstructionAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a regulatory assessment of sports-instruction delivery for a participant's programme."))
+
+  (action :sports-recreation-education/screen-coaching-staff-background
+    (:target :sports-recreation-education/CoachingStaffRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a background-check screening workflow for a coaching staff member."))
+
+  (action :sports-recreation-education/finalize-certification
+    (:target :sports-recreation-education/CertificationFinalization)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issues a formal certification after all screening and assessment gates have been satisfied."))
+
+  (action :sports-recreation-education/revoke-certification
+    (:target :sports-recreation-education/CertificationFinalization)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Revokes an issued certification and records the revocation in the audit ledger."))
+
+  (action :sports-recreation-education/append-audit-ledger-entry
+    (:target :sports-recreation-education/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new immutable entry to the audit ledger for traceability."))
+
+)
