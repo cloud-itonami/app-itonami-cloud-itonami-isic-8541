@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CoachingStaffRecord } from './CoachingStaffRecord.js';
-import type { AuditLedgerEntry } from './AuditLedgerEntry.js';
+import type { Isic8541SchemeEntry } from './Isic8541SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CertificationFinalization {
+export namespace Isic8541Receipt {
   export type PropertyKeys =
-    | 'certificateCode'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRevoked'
-    | 'issuedAt'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'validityMonths';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly certification: AuditLedgerEntry.ObjectSet;
-    readonly certifications: $SingleLinkAccessor<CoachingStaffRecord>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic8541SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CertificateCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly certificateCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,12 +58,6 @@ export namespace CertificationFinalization {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -75,15 +70,39 @@ export namespace CertificationFinalization {
     /**
      *   property status: active
      *
-     *   display name: 'IsRevoked'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isRevoked: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssuedAt'
+     *   display name: 'ReceiptId'
      */
-    readonly issuedAt: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,41 +118,41 @@ export namespace CertificationFinalization {
     /**
      *   property status: active
      *
-     *   display name: 'ValidityMonths'
+     *   display name: 'VerifiedAt'
      */
-    readonly validityMonths: $PropType['integer'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CertificationFinalization, CertificationFinalization.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic8541Receipt, Isic8541Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CertificationFinalization.Props = keyof CertificationFinalization.Props,
-  > = $Osdk.Instance<CertificationFinalization, OPTIONS, K>;
+    K extends keyof Isic8541Receipt.Props = keyof Isic8541Receipt.Props,
+  > = $Osdk.Instance<Isic8541Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CertificationFinalization.Props = keyof CertificationFinalization.Props,
+    K extends keyof Isic8541Receipt.Props = keyof Isic8541Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CertificationFinalization extends $ObjectTypeDefinition {
+export interface Isic8541Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CertificationFinalization';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic8541Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CertificationFinalization.ObjectSet;
-    props: CertificationFinalization.Props;
-    linksType: CertificationFinalization.Links;
-    strictProps: CertificationFinalization.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'CertificationFinalization';
-    description: 'The finalization record that issues a formal certification to a participant or staff member.';
-    displayName: 'Certification Finalization';
+    objectSet: Isic8541Receipt.ObjectSet;
+    props: Isic8541Receipt.Props;
+    linksType: Isic8541Receipt.Links;
+    strictProps: Isic8541Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic8541Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-8541.';
+    displayName: 'ISIC-8541 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,25 +160,24 @@ export interface CertificationFinalization extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      certification: $ObjectMetadata.Link<AuditLedgerEntry, true>;
-      certifications: $ObjectMetadata.Link<CoachingStaffRecord, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic8541SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CertificateCode'
+       *   display name: 'CanonicalTargetId'
        */
-      certificateCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,12 +193,6 @@ export interface CertificationFinalization extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -193,15 +205,39 @@ export interface CertificationFinalization extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRevoked'
+       *   display name: 'OntologyVerificationState'
        */
-      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssuedAt'
+       *   display name: 'ReceiptId'
        */
-      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,25 +253,25 @@ export interface CertificationFinalization extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ValidityMonths'
+       *   display name: 'VerifiedAt'
        */
-      validityMonths: $PropertyDef<'integer', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.CertificationFinalization';
+    rid: 'ri.Isic8541Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const CertificationFinalization = {
+export const Isic8541Receipt = {
   type: 'object',
-  apiName: 'CertificationFinalization',
+  apiName: 'Isic8541Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CertificationFinalization',
+    rid: 'ri.Isic8541Receipt',
   },
-} satisfies CertificationFinalization & { internalDoNotUseMetadata: { rid: string } } as CertificationFinalization;
+} satisfies Isic8541Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic8541Receipt;
